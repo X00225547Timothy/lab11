@@ -1,0 +1,35 @@
+
+name: Bash CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.sh'
+  workflow_dispatch:
+
+jobs:
+  bash-syntax-check:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Check Bash scripts
+        run: |
+          mapfile -t scripts < <(find . -type f -name '*.sh' -not -path './.git/*')
+
+          if [ ${#scripts[@]} -eq 0 ]; then
+            echo "No Bash scripts found."
+            exit 0
+          fi
+
+          shellcheck "${scripts[@]}"
